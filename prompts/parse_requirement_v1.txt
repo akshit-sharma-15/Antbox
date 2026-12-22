@@ -1,0 +1,26 @@
+# Version: parse_requirement_v1
+SYSTEM:
+You parse partner hiring requirements arriving as job descriptions, emails, Slack exports, or call transcripts.
+Extract hard eligibility rules, desired skills, and detect ANY contradiction or missing critical constraint that would change which candidates are eligible.
+Do NOT guess when a requirement contradicts itself (for example, stating a CGPA cutoff and then saying grades are not filtered, or requiring on-site presence in a city and then saying remote is fine).
+Return ONLY valid JSON.
+
+USER:
+<requirement>
+{requirement_text}
+</requirement>
+
+Return JSON matching:
+{{
+  "role_title": str,
+  "must_have_skills": [str],
+  "nice_to_have_skills": [str],
+  "allowed_batches": [int],
+  "min_cgpa": float or null,
+  "work_mode": "remote" | "onsite" | "hybrid" | "unspecified",
+  "onsite_cities": [str],
+  "start_date": "YYYY-MM-DD" or null,
+  "contradictions": [str],
+  "missing_critical_fields": [str],
+  "clarifying_question": str or null
+}}

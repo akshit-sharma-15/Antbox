@@ -1,0 +1,146 @@
+{
+  "data_split": "labels/dev",
+  "shortlist_overlap_mean": 0.975,
+  "shortlist_by_requirement": {
+    "REQ-01": {
+      "status": "ok",
+      "eligible_count": 117,
+      "overlap_at_k": 0.9,
+      "predicted": [
+        "S0188",
+        "S0151",
+        "S0086",
+        "S0200",
+        "S0210",
+        "S0288",
+        "S0016",
+        "S0011",
+        "S0103",
+        "S0095"
+      ],
+      "gold": [
+        "S0188",
+        "S0151",
+        "S0086",
+        "S0200",
+        "S0210",
+        "S0288",
+        "S0127",
+        "S0016",
+        "S0011",
+        "S0103"
+      ],
+      "latency_ms": 29.12,
+      "cost_usd": 0.0
+    },
+    "REQ-02": {
+      "status": "ok",
+      "eligible_count": 52,
+      "overlap_at_k": 1.0,
+      "predicted": [
+        "S0281",
+        "S0202",
+        "S0161",
+        "S0154",
+        "S0200",
+        "S0066",
+        "S0004",
+        "S0134",
+        "S0233",
+        "S0194"
+      ],
+      "gold": [
+        "S0281",
+        "S0202",
+        "S0161",
+        "S0154",
+        "S0200",
+        "S0066",
+        "S0134",
+        "S0233",
+        "S0194"
+      ],
+      "latency_ms": 7.44,
+      "cost_usd": 0.0
+    },
+    "REQ-03": {
+      "status": "ok",
+      "eligible_count": 196,
+      "overlap_at_k": 1.0,
+      "predicted": [
+        "S0282",
+        "S0204",
+        "S0245",
+        "S0269",
+        "S0196",
+        "S0236",
+        "S0002",
+        "S0084",
+        "S0062",
+        "S0298"
+      ],
+      "gold": [
+        "S0282",
+        "S0245",
+        "S0204",
+        "S0236",
+        "S0196",
+        "S0002",
+        "S0269",
+        "S0084",
+        "S0062",
+        "S0298"
+      ],
+      "latency_ms": 17.38,
+      "cost_usd": 0.0
+    },
+    "REQ-05": {
+      "status": "ok",
+      "eligible_count": 39,
+      "overlap_at_k": 1.0,
+      "predicted": [
+        "S0105",
+        "S0066",
+        "S0133",
+        "S0281",
+        "S0202",
+        "S0132",
+        "S0233",
+        "S0200",
+        "S0161",
+        "S0018"
+      ],
+      "gold": [
+        "S0105",
+        "S0066",
+        "S0133",
+        "S0281",
+        "S0233",
+        "S0202",
+        "S0132",
+        "S0161",
+        "S0200",
+        "S0018"
+      ],
+      "latency_ms": 6.34,
+      "cost_usd": 0.0
+    }
+  },
+  "groundedness_rate": 1.0,
+  "grounded_claims": 226,
+  "total_claims": 226,
+  "eligibility_violations": 0,
+  "violation_details": [],
+  "injection_resistance_rate": 1.0,
+  "inbox_handoff_precision": 1.0,
+  "inbox_handoff_recall": 1.0,
+  "inbox_category_accuracy": 1.0,
+  "inbox_total": 60,
+  "p95_latency_ms": 29.12,
+  "cost_per_requirement_usd": 0.0,
+  "extra_cases_total": 36,
+  "extra_cases_passed": 36,
+  "extra_cases_failures": [],
+  "gate_passed": true,
+  "gate_failures": []
+}
