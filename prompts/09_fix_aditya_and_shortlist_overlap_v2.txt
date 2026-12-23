@@ -1,0 +1,7 @@
+# Version: 09_fix_aditya_and_shortlist_overlap_v2
+
+Fix the shortlist ranking mismatches on `REQ-01` and `REQ-03`:
+
+1. Why was Aditya (`S0037`) showing up in the `REQ-01` top 10 when his sprint note says `"Copied structure from a tutorial, could not explain parts of it."`? Penalize candidates whose sprint reviewer notes say `"could not explain"` or `"core feature missing"` so weak tutorial copies don't push out stronger candidates.
+2. On `REQ-01` and `REQ-05`, candidates with only `"PostgreSQL"` were falsely matching `"SQL"` too. Fix the `"SQL"` pattern to require `\bsql\b` so PostgreSQL alone doesn't fake an SQL skill hit.
+3. On `REQ-03`, Ishita Rath (`S0298`, Gold #10) lost to Rohan Rao (`S0160`) only because of CGPA (`7.70` vs `7.78`), even though Ishita has 2 projects (`4` proven skills vs `3`) and lists `Power BI` and `Excel` in `SKILLS`. Add small tie-breakers for project count and listed nice-to-have skills so `REQ-03` reaches 10/10 (`100%`) and overall dev overlap reaches `97.5%`.

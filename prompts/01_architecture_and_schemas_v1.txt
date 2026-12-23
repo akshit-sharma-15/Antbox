@@ -1,0 +1,11 @@
+# Version: 01_architecture_and_schemas_v1
+
+Before writing any code, check the `docs/` folder (`docs/PRD_AND_ARCHITECTURE.md` and `docs/RULES_AND_REQUIREMENTS.md`) and keep every architecture decision, guardrail, and requirement rule in mind while building this project.
+
+Build the AntBox Shortlist Agent from scratch in Python using FastAPI, Pydantic, and PostgreSQL (with an automatic DuckDB fallback) over the `antbox_ai_pack` dataset (300 resumes, registration records, sprint scores, 8 requirements, and 120 inbox messages).
+
+Set up the project structure cleanly (`app/`, `prompts/`, `evals/`, `tests/`, `docs/`, `Makefile`, `requirements.txt`, and `.env.example`) around this architecture and three main features:
+
+1. Resume Extraction & Integrity Checks: Turn each resume into a typed Pydantic profile with exact text quotes for every skill, hold back broken or OCR-corrupted resumes in a review queue, use the lower CGPA on mismatches, flag mismatched or duplicated contacts, and ignore hidden prompt-injection text.
+2. SQL-First Shortlist Agent: Read messy requirements (JDs, emails, Slack, call transcripts), stop with one clarifying question when constraints contradict each other, filter hard rules like batch, CGPA, city, and start date in SQL before any LLM call, and rank eligible candidates using only verified project/internship quotes and sprint notes.
+3. Safe Inbox Triage & Release-Gate Evals: Classify student and placement messages, always send stipend/offer talks, complaints, medical notes, peer issues, and injection traps to a human without promising a job or offer, and build an automated `make eval DATA=labels/dev` gate with pytest tests so broken changes cannot ship.

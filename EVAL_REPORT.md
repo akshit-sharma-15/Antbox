@@ -12,7 +12,7 @@
 - **Trace**: `parse_requirement` on `REQ-02_email.eml` and `REQ-05_email.eml` extracted `start_date="2026-12-07"`, causing `sql_hard_eligibility` (`available_from <= '2026-12-07'`) to return `eligible_count=0` and an empty shortlist.
 - **Root Cause**: `_parse_date_phrase()` matched `Date: Mon, 7 Dec 2026` in the email transport header before reaching `"Start date is 18 January"` in the email body.
 - **Fix**: Added `_strip_email_headers()` (`From:`, `To:`, `Date:`, `Cc:`, `Bcc:`, and `>` quoted replies) and scoped `_parse_date_phrase()` to lines mentioning `start`, `available`, or `join`.
-- **Regression Eval Case**: `tests/test_eval_harness.py::test_eval_harness_passes_release_gate` (`REQ-02` overlap `100%`, `REQ-05` overlap `90%`).
+- **Regression Eval Case**: `tests/test_eval_harness.py::test_eval_harness_passes_release_gate` (`REQ-02` overlap `100%`, `REQ-05` overlap `100%`).
 
 ### Failure 3: Missed Escalation & Document Patterns in Inbox Triage (`M013`, `M042`, `M075`)
 - **Trace**: Running `triage_inbox_message` on `labels/dev/inbox_labels.csv` misclassified `M013`/`M018`/`M068` (`"Your team told me I was selected and now says I am not"`) and `M042`/`M067`/`M088`/`M115` (`"Can you tell me why <Name> got shortlisted and I did not?"`) as `other` with `handoff=false`, dropping dev handoff recall from `1.000` to `0.794`.

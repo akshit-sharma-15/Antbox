@@ -1,0 +1,7 @@
+# Version: 08_live_ui_and_submission_v2
+
+Add a simple minimalist frontend (`app/static/index.html`) served by FastAPI so anyone can demo the agent in a browser even without an API key.
+
+Put a status bar at the top (DB backend, 300 candidates, LLM status, `/docs` link), five one-click Live Demo buttons (`REQ-01`, `REQ-04` contradiction stop, `REQ-05` injection check, `M011` inbox trap, and Eval Proof), and three main tabs (`1. Build Shortlist`, `2. Triage Inbox`, `3. Eval Proof & Review Queue`) with helper endpoints (`/presets`, `/inbox/messages`, `/candidates/{candidate_id}`).
+
+Also write clean documentation across `README.md`, `EVAL_REPORT.md`, `ASSUMPTIONS.md`, `AI_USAGE.md`, and `docs/`.

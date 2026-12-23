@@ -1,0 +1,9 @@
+# Version: 11_redesign_inbox_and_eval_pages_v2
+
+Redesign the overall look of the app in `app/static/index.html`—especially **2. Triage Inbox** and **3. Eval Proof & Review Queue**—so everything feels clean, calm, and demo-friendly:
+
+1. Give **2. Triage Inbox** a clean layout showing all 120 triaged messages in compact rows with filter pills (`All (120)`, `Human Handoff`, `Safe Auto-Reply`, `Prompt Injections`), search, and a `+ Test Custom Message` box to test injections live.
+2. Redesign **3. Eval Proof & Review Queue** with a clear release-gate banner, crisp metric cards (overlap, 100% groundedness, 0 eligibility violations, latency), and three subtabs:
+   - A live-updating 8-requirement audit table (`REQ-01` to `REQ-08`—even `REQ-06`/`REQ-07`/`REQ-08` should update when clicked or run live).
+   - The 13 held-back resumes in the Review Queue so we can click any broken/OCR resume to inspect why it was held.
+   - The 36 extra and adversarial test cases filterable by category.

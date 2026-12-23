@@ -19,40 +19,58 @@ flowchart TD
 
 ## Setup (Clean Machine)
 
-1. **Install dependencies** (Python 3.11+):
+Works out of the box on Python 3.11+ (macOS, Linux, Windows) with zero external services or API keys required.
+
+1. **Unzip and enter the project folder**:
    ```bash
-   pip install -r requirements.txt -r requirements-dev.txt
+   cd antbox
    ```
-2. **Configure environment**:
+2. **Create and activate a virtual environment, then install dependencies**:
+   - **macOS / Linux:**
+     ```bash
+     python3 -m venv .venv
+     source .venv/bin/activate
+     pip install -r requirements.txt -r requirements-dev.txt
+     ```
+   - **Windows (PowerShell):**
+     ```powershell
+     python -m venv .venv
+     .venv\Scripts\Activate.ps1
+     pip install -r requirements.txt -r requirements-dev.txt
+     ```
+3. **Configure environment**:
    ```bash
    cp .env.example .env
-   # Set DATABASE_URL, DATA_DIR (defaults to ./antbox_ai_pack),
-   # and optionally GEMINI_API_KEY (falls back cleanly to deterministic mock mode without a key)
    ```
-3. **Start PostgreSQL and ingest candidate data**:
+   - Defaults to embedded DuckDB (`data/antbox.duckdb`) and `./antbox_ai_pack`.
+   - Set `GEMINI_API_KEY` optionally for live Gemini calls (automatically uses the deterministic mock-LLM fallback if omitted), or set `DATABASE_URL` to a PostgreSQL URI if using Postgres.
+4. **Ingest candidate data** *(loads all 300 resumes into `data/antbox.duckdb`, or Postgres if `DATABASE_URL` points to Postgres)*:
    ```bash
-   docker compose up -d postgres
    python -m app.ingest
    ```
-4. **Run unit tests**:
+5. **Run unit tests**:
    ```bash
    pytest -v
    ```
-5. **Run the release-gate evaluation**:
+6. **Run the release-gate evaluation**:
    ```bash
    make eval DATA=labels/dev
+   # Windows without `make`:
+   python -m evals.run_eval --data labels/dev
    ```
-6. **Start the FastAPI service**:
+7. **Start the FastAPI app & Web UI**:
    ```bash
-   uvicorn app.main:app --host 0.0.0.0 --port 8000
+   python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
    ```
-   - `GET /health`
-   - `POST /shortlist`
-   - `POST /inbox/triage`
+   - Web UI: `http://localhost:8000/`
+   - Swagger API Docs: `http://localhost:8000/docs`
+   - Health: `GET /health`
+   - Shortlist: `POST /shortlist`
+   - Inbox Triage: `POST /inbox/triage`
 
 ## Eval Results (`labels/dev`)
 
-Measured via `python -m evals.run_eval --data labels/dev` ([eval_results.json](file:///C:/Users/akshi/Desktop/antbox/evals/eval_results.json)) using on-machine SQL execution (`duckdb` fallback when `DATABASE_URL` PostgreSQL is unreachable):
+Measured via `python -m evals.run_eval --data labels/dev` ([evals/eval_results.json](evals/eval_results.json)) using on-machine SQL execution (`duckdb` fallback when `DATABASE_URL` PostgreSQL is unreachable):
 
 | Metric | Value | Gate |
 |---|---:|---|
@@ -63,10 +81,10 @@ Measured via `python -m evals.run_eval --data labels/dev` ([eval_results.json](f
 | Inbox handoff precision / recall | `1.000` / `1.000` | — |
 | Inbox category accuracy | 100.0% (`60/60`) | — |
 | Extra & adversarial cases passed | `36/36` | `36/36` |
-| p95 latency (SQL + deterministic ranking) | `65.47 ms` | — |
+| p95 latency (SQL + deterministic ranking) | `29.12 ms` | — |
 | Cost per requirement (deterministic / Gemini free tier) | `$0.00` | — |
 
 ## Known Limitations & Failures
-- **Cloud PostgreSQL fallback**: When `DATABASE_URL` points to an unreachable PostgreSQL host, [app/db.py](file:///C:/Users/akshi/Desktop/antbox/app/db.py) automatically falls back to on-machine DuckDB (`data/antbox.duckdb`) so candidate data remains local and `/health` stays operational.
+- **Cloud PostgreSQL fallback**: When `DATABASE_URL` points to an unreachable PostgreSQL host, [app/db.py](app/db.py) automatically falls back to on-machine DuckDB (`data/antbox.duckdb`) so candidate data remains local and `/health` stays operational.
 - **Unlabelled tie-break (`REQ-01` 9/10)**: On `REQ-01` (`S0095` vs `S0127`), `S0095` has 2 proven must-have skills (`FastAPI`, `PostgreSQL`) while `S0127` lists `PostgreSQL` only in `SKILLS` without project proof (enforcing *"No span, no claim"*).
-- **P2 public deployment**: Running locally on `http://127.0.0.1:8000` with mock-LLM fallback; public cloud URL requires deploying via [Dockerfile](file:///C:/Users/akshi/Desktop/antbox/Dockerfile) or [render.yaml](file:///C:/Users/akshi/Desktop/antbox/render.yaml).
+- **P2 public deployment**: Configured with a mock-LLM fallback when no API key is present (`python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT`).

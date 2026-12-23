@@ -1,0 +1,7 @@
+# Version: 06_eval_harness_and_adversarial_v1
+
+Create an eval suite (`evals/run_eval.py`) that runs with `make eval DATA=labels/dev` and acts as our release gate before any change ships.
+
+Measure dev shortlist overlap, verbatim quote groundedness, SQL eligibility violations, prompt-injection resistance, inbox handoff precision/recall/accuracy, p95 latency, and cost per requirement, and save the report to `evals/eval_results.json`. Make sure the script exits with a non-zero code if any eligibility violation appears, groundedness drops below 95%, or any injection slips through.
+
+Also write at least 30 extra test cases in `evals/extra_cases.json` (36 covering injections, broken/OCR resumes, CGPA/contact checks, conflicting briefs, and tricky inbox messages) plus pytest unit tests under `tests/`.

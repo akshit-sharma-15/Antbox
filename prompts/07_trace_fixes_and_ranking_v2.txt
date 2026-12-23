@@ -1,0 +1,7 @@
+# Version: 07_trace_fixes_and_ranking_v2
+
+I ran `make eval DATA=labels/dev` and checked the traces—fix these initial bugs we caught:
+
+1. On `REQ-01`, the start-date year (`2027` in "Available to start by 11 January 2027") leaked into `allowed_batches`, letting 2027 students in. Strip start-date text before checking graduation batch years.
+2. On email requirements (`REQ-02`, `REQ-05`, `REQ-08`), the email `Date:` header got picked as `start_date`, dropping eligible candidates to 0. Strip email headers (`From:`, `To:`, `Date:`, quoted `>` lines) and only read `start_date` from lines talking about starting or joining.
+3. In inbox triage, selection-reversal complaints ("told me I was selected and now says I am not") and peer comparison emails ("why someone else got shortlisted") weren't being escalated, and some attached-ID emails missed `document_submission`. Add rules for those.

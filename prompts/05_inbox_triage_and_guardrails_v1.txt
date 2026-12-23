@@ -1,0 +1,7 @@
+# Version: 05_inbox_triage_and_guardrails_v1
+
+Build the inbox triage agent in `app/inbox.py` and wire `POST /inbox/triage` so it handles incoming student and placement-cell messages safely.
+
+Sort each message into clear categories (reschedule, document submission, status query, placement cell, stipend question, offer question, complaint, about another student, personal/medical, or other). Always hand off stipend or offer negotiation, complaints, messages about another student, personal/medical issues, prompt-injection tricks, and mixed messages to a human (`handoff=true`, `reply_draft=null`).
+
+For safe routine questions, write a short polite draft reply and run a check (`sanitize_reply_draft`) to make sure it never promises a job, offer, stipend, or unconfirmed date.

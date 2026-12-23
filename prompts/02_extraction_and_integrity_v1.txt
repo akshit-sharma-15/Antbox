@@ -1,0 +1,7 @@
+# Version: 02_extraction_and_integrity_v1
+
+Now write the resume extraction pipeline in `app/extraction.py` and `app/ingest.py` using the `antbox_ai_pack` dataset (300 resumes, `candidates.csv`, and `sprints.csv`).
+
+Use straightforward Python rules instead of spending LLM calls here since the resumes already have clear sections. For every skill, keep the exact line from the resume as proof, and mark whether it was actually used in a project or internship (not just listed under SKILLS).
+
+Also catch messy data with clear checks: send empty or unreadable OCR resumes to a review queue, pick the lower value if resume CGPA disagrees with the form, flag mismatched or duplicated contact links across resumes, and strip out any hidden prompt-injection text inside resumes.

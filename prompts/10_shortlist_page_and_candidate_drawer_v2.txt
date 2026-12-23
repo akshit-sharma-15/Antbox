@@ -1,0 +1,7 @@
+# Version: 10_shortlist_page_and_candidate_drawer_v2
+
+Fix the shortlist results layout in `app/static/index.html` so it is cleaner and much easier to scan during a demo:
+
+When I click **Build Shortlist**, open all shortlisted candidates on a separate results page instead of cramming everything below the input box. Show each candidate cleanly in one or two compact lines with their rank, name, ID, main skill match summary, and the exact reason if they are flagged right on top of the row.
+
+When we click a candidate row (or the **View All** button), animate the detail box expanding smoothly out from the button so all their data—full resume quotes, sprint notes, projects, flags, and raw resume text—appears cleanly.

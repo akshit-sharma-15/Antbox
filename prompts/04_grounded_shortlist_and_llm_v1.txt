@@ -1,0 +1,7 @@
+# Version: 04_grounded_shortlist_and_llm_v1
+
+Build `app/shortlist.py` and `app/llm/provider.py` to rank the candidates who passed the SQL filter.
+
+Rank candidates by skills they actually proved in projects or internships first, then nice-to-have hits, career sprint score, and CGPA. Skills listed only in the header shouldn't score points. Every reason returned in the shortlist has to show the exact quote from the resume or sprint note—if there's no valid quote, drop that claim.
+
+Put all LLM calls behind one simple wrapper in `app/llm/provider.py` (supporting Gemini, Groq, OpenRouter, OpenAI, and a mock fallback when no API key is set) and load prompt text from files in `prompts/` rather than hardcoding strings in Python. Save a run trace with tools used, tokens, latency, and cost for every shortlist run.

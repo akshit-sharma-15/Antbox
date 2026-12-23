@@ -1,13 +1,10 @@
 PYTHON ?= python
 DATA ?= labels/dev
 
-.PHONY: install db-up load-data test eval run
+.PHONY: install load-data test eval run
 
 install:
 	pip install -r requirements.txt -r requirements-dev.txt
-
-db-up:
-	docker compose up -d postgres
 
 load-data:
 	$(PYTHON) -m app.ingest
