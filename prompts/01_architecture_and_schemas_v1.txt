@@ -2,7 +2,7 @@
 
 Before writing any code, check the `docs/` folder (`docs/PRD_AND_ARCHITECTURE.md` and `docs/RULES_AND_REQUIREMENTS.md`) and keep every architecture decision, guardrail, and requirement rule in mind while building this project.
 
-Build the AntBox Shortlist Agent from scratch in Python using FastAPI, Pydantic, and PostgreSQL (with an automatic DuckDB fallback) over the `antbox_ai_pack` dataset (300 resumes, registration records, sprint scores, 8 requirements, and 120 inbox messages).
+Build the AntBox Shortlist Agent from scratch in Python using FastAPI, Pydantic, and embedded DuckDB over the `antbox_ai_pack` dataset (300 resumes, registration records, sprint scores, 8 requirements, and 120 inbox messages).
 
 Set up the project structure cleanly (`app/`, `prompts/`, `evals/`, `tests/`, `docs/`, `Makefile`, `requirements.txt`, and `.env.example`) around this architecture and three main features:
 

@@ -38,12 +38,12 @@ def test_sql_eligibility_builder_predicates():
         onsite_cities=["Bhubaneswar"],
         start_date="2027-01-18",
     )
-    sql, params = build_eligibility_sql(req, backend="postgresql")
+    sql, params = build_eligibility_sql(req)
     assert "in_review_queue = FALSE" in sql
-    assert "batch IN (%s)" in sql
-    assert "effective_cgpa >= %s" in sql
-    assert "available_from <= CAST(%s AS DATE)" in sql
-    assert "city IN (%s, %s)" in sql
+    assert "batch IN (?)" in sql
+    assert "effective_cgpa >= ?" in sql
+    assert "available_from <= CAST(? AS DATE)" in sql
+    assert "city IN (?, ?)" in sql
     assert params == [2028, 7.5, "2027-01-18", "Bhubaneswar", "Cuttack"]
 
 

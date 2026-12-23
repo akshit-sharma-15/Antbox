@@ -28,7 +28,7 @@ def get_data_dir() -> Path:
 
 
 def get_database_url() -> str:
-    return os.getenv("DATABASE_URL", "postgresql://antbox:antbox@localhost:5432/antbox")
+    return os.getenv("DATABASE_URL", "duckdb:///data/antbox.duckdb")
 
 
 def load_prompt(prompt_name: str) -> Tuple[str, str]:

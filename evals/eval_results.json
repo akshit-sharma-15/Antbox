@@ -30,7 +30,7 @@
         "S0011",
         "S0103"
       ],
-      "latency_ms": 33.27,
+      "latency_ms": 18.45,
       "cost_usd": 0.0
     },
     "REQ-02": {
@@ -60,7 +60,7 @@
         "S0233",
         "S0194"
       ],
-      "latency_ms": 8.22,
+      "latency_ms": 9.29,
       "cost_usd": 0.0
     },
     "REQ-03": {
@@ -91,7 +91,7 @@
         "S0062",
         "S0298"
       ],
-      "latency_ms": 18.58,
+      "latency_ms": 35.65,
       "cost_usd": 0.0
     },
     "REQ-05": {
@@ -122,7 +122,7 @@
         "S0200",
         "S0018"
       ],
-      "latency_ms": 11.38,
+      "latency_ms": 7.2,
       "cost_usd": 0.0
     }
   },
@@ -136,7 +136,7 @@
   "inbox_handoff_recall": 1.0,
   "inbox_category_accuracy": 1.0,
   "inbox_total": 60,
-  "p95_latency_ms": 33.27,
+  "p95_latency_ms": 35.65,
   "cost_per_requirement_usd": 0.0,
   "extra_cases_total": 36,
   "extra_cases_passed": 36,

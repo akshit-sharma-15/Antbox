@@ -27,7 +27,7 @@ def test_eval_harness_passes_release_gate():
             out.append(p)
         return out, raw_texts, rq
 
-    results = evaluate_all(data_arg="labels/dev", use_postgres=False, eligible_loader=mem_loader)
+    results = evaluate_all(data_arg="labels/dev", use_db=False, eligible_loader=mem_loader)
     assert results["gate_passed"] is True, results["gate_failures"]
     assert results["eligibility_violations"] == 0
     assert results["groundedness_rate"] == 1.0

@@ -54,7 +54,7 @@ def test_health_check():
     assert response.status_code == 200
     data = response.json()
     assert data["status"] == "ok"
-    assert data["db_backend"] in ("postgresql", "duckdb")
+    assert data["db_backend"] == "duckdb"
     assert data["db_connected"] is True
 
 

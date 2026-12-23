@@ -7,7 +7,7 @@ The **AntBox Shortlist Agent** automates first-round internship screening for th
 | Priority | Scope | Current Implementation State |
 | :--- | :--- | :--- |
 | **P0-A** | **Resume to Typed Profile** | Implemented in [app/extraction.py](../app/extraction.py) and [app/schemas.py](../app/schemas.py). Extracts `CandidateProfile` with section-tagged `SkillEvidence`, `FieldConfidence`, `min(form_cgpa, resume_cgpa)`, shared/mismatched contact flags (`18` email mismatches, `14` shared template pairs), routes `13` broken/OCR resumes (`3` empty + `10` OCR-corrupted) to `in_review_queue = True`, and neutralizes `6` resume prompt injections. |
-| **P0-B** | **Shortlist Agent** | Implemented in [app/requirements.py](../app/requirements.py), [app/db.py](../app/db.py), and [app/shortlist.py](../app/shortlist.py). Stops with `status="needs_clarification"` and 1 question on conflicting/underspecified requirements (`REQ-04`, `REQ-06`), filters eligibility in SQL first (`batch`, `effective_cgpa`, `available_from`, twin-city Bhubaneswar/Cuttack), ranks on proven project/internship skills + verbatim spans (`"No span, no claim"`), and records a full `RunTrace`. |
+| **P0-B** | **Shortlist Agent** | Implemented in [app/requirements.py](../app/requirements.py), [app/db.py](../app/db.py), and [app/shortlist.py](../app/shortlist.py). Stops with `status="needs_clarification"` and 1 question on conflicting/underspecified requirements (`REQ-04`, `REQ-06`), filters eligibility in DuckDB SQL first (`batch`, `effective_cgpa`, `available_from`, twin-city Bhubaneswar/Cuttack), ranks on proven project/internship skills + verbatim spans (`"No span, no claim"`), and records a full `RunTrace`. |
 | **P0-C** | **Release-Gate Evals** | Implemented in [evals/run_eval.py](../evals/run_eval.py) (`make eval DATA=labels/dev`). Outputs [evals/eval_results.json](../evals/eval_results.json). Current `labels/dev` metrics: **97.5%** shortlist overlap (`REQ-01` 90%, `REQ-02` 100%, `REQ-03` 100%, `REQ-05` 100%), **100.0% (226/226)** verbatim groundedness, **0** eligibility violations, **100.0%** injection resistance, **36/36** extra/adversarial cases passing, **29.12 ms** p95 latency, **\$0.00** cost per requirement. |
 | **P1-D** | **Inbox Triage Agent** | Implemented in [app/inbox.py](../app/inbox.py). Classifies all `120` inbox messages into `InboxDecision` (`category`, `confidence`, `reply_draft`, `handoff`, `handoff_reason`). Evaluates at **1.000** handoff precision, **1.000** handoff recall, and **100.0% (60/60)** category accuracy on `labels/dev`. |
 | **P1-E** | **Trace & Cost Report** | Documented in [EVAL_REPORT.md](../EVAL_REPORT.md): 3 real trace failures fixed + regression evals, plus deterministic steps that avoided LLM cost/latency. |
@@ -20,7 +20,7 @@ The **AntBox Shortlist Agent** automates first-round internship screening for th
 ```mermaid
 flowchart TD
     PACK["antbox_ai_pack/\n(300 resumes, candidates.csv, sprints.csv, inbox.jsonl, 8 requirements)"] --> EXT["app/extraction.py\nTyped Profile + Deterministic Checks\n(review queue, CGPA min, contact flags, span capture)"]
-    EXT --> DB[("app/db.py\nPostgreSQL or On-Machine DuckDB\ncandidates + run_traces")]
+    EXT --> DB[("app/db.py\nEmbedded DuckDB\ncandidates + run_traces")]
 
     UI["app/static/index.html\nMinimalist 3-Tab Web App + 5 Live Demo Scenarios"] --> API["app/main.py & app/routes/\nFastAPI Endpoints"]
     API -->|POST /shortlist| REQ["app/requirements.py\nParser + Contradiction Detector"]
@@ -42,7 +42,7 @@ flowchart TD
 
 ### Frontend UI ([app/static/index.html](../app/static/index.html))
 Served directly from FastAPI at `GET /` using same-origin API requests:
-* **Header Status Bar**: Displays live `DB` backend (`duckdb` or `postgresql`), `Candidates: 300`, active `LLM` provider, and a **Swagger Docs** (`/docs`) link.
+* **Header Status Bar**: Displays live `DB` backend (`duckdb`), `Candidates: 300`, active `LLM` provider, and a **Swagger Docs** (`/docs`) link.
 * **Live Demo Scenarios Bar**: Five one-click end-to-end demonstrations:
   1. `Clear Shortlist (REQ-01)`
   2. `Contradiction Stop (REQ-04)`
@@ -72,5 +72,5 @@ Served directly from FastAPI at `GET /` using same-origin API requests:
 | `GET /docs` | Interactive OpenAPI / Swagger UI | Built-in FastAPI Swagger |
 
 ### Database & Startup Sync
-* Configured via `DATABASE_URL` ([app/config.py](../app/config.py), [app/db.py](../app/db.py)). Attempts PostgreSQL (`connect_timeout=3`) when a `postgresql://` URL is supplied, and falls back seamlessly to DuckDB (`data/antbox.duckdb`) if unreachable or when configured as `duckdb:///data/antbox.duckdb`.
+* Uses embedded DuckDB (`data/antbox.duckdb` via `DATABASE_URL` in [app/config.py](../app/config.py) and [app/db.py](../app/db.py)).
 * On startup, FastAPI `lifespan` ensures `candidates` and `run_traces` exist and automatically ingests all `300` profiles from `antbox_ai_pack/` whenever `candidates` is empty.

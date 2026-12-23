@@ -24,14 +24,8 @@ async def lifespan(_app: FastAPI):
     try:
         with get_connection() as db:
             init_schema(db)
-            if db.backend == "postgresql":
-                with db.conn.cursor() as cur:
-                    cur.execute("SELECT COUNT(*) AS cnt FROM candidates")
-                    row = cur.fetchone()
-                    cnt = int(row["cnt"]) if row else 0
-            else:
-                row = db.conn.execute("SELECT COUNT(*) FROM candidates").fetchone()
-                cnt = int(row[0]) if row else 0
+            row = db.conn.execute("SELECT COUNT(*) FROM candidates").fetchone()
+            cnt = int(row[0]) if row else 0
             if cnt == 0:
                 profiles, raw_texts = load_all_profiles(get_data_dir())
                 upsert_candidates(db, profiles, raw_texts)
@@ -188,30 +182,16 @@ def get_candidate_detail(candidate_id: str):
     cid = candidate_id.strip()
     try:
         with get_connection() as db:
-            if db.backend == "postgresql":
-                with db.conn.cursor() as cur:
-                    cur.execute(
-                        "SELECT profile_json, raw_text FROM candidates WHERE candidate_id = %s",
-                        (cid,),
-                    )
-                    row = cur.fetchone()
-                    if row:
-                        pdata = row["profile_json"]
-                        return {
-                            "profile": json.loads(pdata) if isinstance(pdata, str) else pdata,
-                            "raw_text": row["raw_text"],
-                        }
-            else:
-                row = db.conn.execute(
-                    "SELECT profile_json, raw_text FROM candidates WHERE candidate_id = ?",
-                    [cid],
-                ).fetchone()
-                if row:
-                    pdata = row[0]
-                    return {
-                        "profile": json.loads(pdata) if isinstance(pdata, str) else pdata,
-                        "raw_text": row[1],
-                    }
+            row = db.conn.execute(
+                "SELECT profile_json, raw_text FROM candidates WHERE candidate_id = ?",
+                [cid],
+            ).fetchone()
+            if row:
+                pdata = row[0]
+                return {
+                    "profile": json.loads(pdata) if isinstance(pdata, str) else pdata,
+                    "raw_text": row[1],
+                }
     except Exception:
         pass
 
@@ -230,14 +210,8 @@ def health_check():
     try:
         with get_connection() as db:
             db_backend = db.backend
-            if db.backend == "postgresql":
-                with db.conn.cursor() as cur:
-                    cur.execute("SELECT COUNT(*) AS cnt FROM candidates")
-                    row = cur.fetchone()
-                    candidate_count = int(row["cnt"]) if row else 0
-            else:
-                row = db.conn.execute("SELECT COUNT(*) FROM candidates").fetchone()
-                candidate_count = int(row[0]) if row else 0
+            row = db.conn.execute("SELECT COUNT(*) FROM candidates").fetchone()
+            candidate_count = int(row[0]) if row else 0
             db_connected = True
     except Exception:
         db_connected = False

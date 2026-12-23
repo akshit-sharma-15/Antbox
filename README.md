@@ -7,11 +7,11 @@ Evidence-grounded hiring shortlist and inbox triage system built for the AntBox 
 ```mermaid
 flowchart TD
     PACK["antbox_ai_pack (candidates, resumes, sprints, inbox)"] --> EXT["app/extraction.py\nDeterministic checks, OCR/empty review queue,\nCGPA min(), contact/link verification, verbatim spans"]
-    EXT --> PG[("PostgreSQL\ncandidates + run_traces")]
+    EXT --> DB[("DuckDB\ncandidates + run_traces")]
     REQ["Partner Requirement\n(JD / Email / Slack / Transcript)"] --> PARSE["app/requirements.py\nConstraint parser + contradiction detector"]
     PARSE -->|Contradiction or missing field| CLARIFY["Return status=needs_clarification\nwith 1 clarifying question"]
     PARSE -->|Clear constraints| SQL["app/db.py\nSQL Hard Eligibility Gate\n(batch, effective_cgpa, start_date, onsite city)"]
-    PG --> SQL
+    DB --> SQL
     SQL --> RANK["app/shortlist.py + app/llm/provider.py\nProject/internship proven-skill ranking\n+ verbatim span check ('No span, no claim')"]
     RANK --> OUT["POST /shortlist\nTyped ShortlistResponse + RunTrace"]
     INBOX["Inbox Message\n(Email / WhatsApp)"] --> TRIAGE["app/inbox.py\nEscalation policy + injection guard\n+ non-promising reply draft"]
@@ -43,8 +43,8 @@ Works out of the box on Python 3.11+ (macOS, Linux, Windows) with zero external 
    cp .env.example .env
    ```
    - Defaults to embedded DuckDB (`data/antbox.duckdb`) and `./antbox_ai_pack`.
-   - Set `GEMINI_API_KEY` optionally for live Gemini calls (automatically uses the deterministic mock-LLM fallback if omitted), or set `DATABASE_URL` to a PostgreSQL URI if using Postgres.
-4. **Ingest candidate data** *(loads all 300 resumes into `data/antbox.duckdb`, or Postgres if `DATABASE_URL` points to Postgres)*:
+   - Set `GEMINI_API_KEY` optionally for live Gemini calls (automatically uses the deterministic mock-LLM fallback if omitted).
+4. **Ingest candidate data** *(loads all 300 resumes into `data/antbox.duckdb`)*:
    ```bash
    python -m app.ingest
    ```
@@ -70,7 +70,7 @@ Works out of the box on Python 3.11+ (macOS, Linux, Windows) with zero external 
 
 ## Eval Results (`labels/dev`)
 
-Measured via `python -m evals.run_eval --data labels/dev` ([evals/eval_results.json](evals/eval_results.json)) using on-machine SQL execution (`duckdb` fallback when `DATABASE_URL` PostgreSQL is unreachable):
+Measured via `python -m evals.run_eval --data labels/dev` ([evals/eval_results.json](evals/eval_results.json)) using embedded DuckDB SQL execution:
 
 | Metric | Value | Gate |
 |---|---:|---|
@@ -85,6 +85,5 @@ Measured via `python -m evals.run_eval --data labels/dev` ([evals/eval_results.j
 | Cost per requirement (deterministic / Gemini free tier) | `$0.00` | — |
 
 ## Known Limitations & Failures
-- **Cloud PostgreSQL fallback**: When `DATABASE_URL` points to an unreachable PostgreSQL host, [app/db.py](app/db.py) automatically falls back to on-machine DuckDB (`data/antbox.duckdb`) so candidate data remains local and `/health` stays operational.
 - **Unlabelled tie-break (`REQ-01` 9/10)**: On `REQ-01` (`S0095` vs `S0127`), `S0095` has 2 proven must-have skills (`FastAPI`, `PostgreSQL`) while `S0127` lists `PostgreSQL` only in `SKILLS` without project proof (enforcing *"No span, no claim"*).
 - **P2 public deployment**: Configured with a mock-LLM fallback when no API key is present (`python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT`).

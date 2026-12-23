@@ -299,7 +299,7 @@ def run_extra_cases(
 
 def evaluate_all(
     data_arg: str = "labels/dev",
-    use_postgres: bool = True,
+    use_db: bool = True,
     eligible_loader: Optional[Callable] = None,
 ) -> Dict[str, Any]:
     data_dir = get_data_dir()
@@ -307,7 +307,7 @@ def evaluate_all(
     profiles, raw_texts = load_all_profiles(data_dir)
     profiles_by_id = {p.candidate_id: p for p in profiles}
 
-    if use_postgres and eligible_loader is None:
+    if use_db and eligible_loader is None:
         with get_connection() as db:
             init_schema(db)
             upsert_candidates(db, profiles, raw_texts)
@@ -329,7 +329,7 @@ def evaluate_all(
             )
 
     if eligible_loader is None:
-        raise RuntimeError("eligible_loader must be provided when use_postgres=False")
+        raise RuntimeError("eligible_loader must be provided when use_db=False")
 
     return _evaluate_with_loader(
         data_arg=data_arg,
@@ -507,10 +507,10 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
-        results = evaluate_all(data_arg=args.data, use_postgres=True)
+        results = evaluate_all(data_arg=args.data, use_db=True)
     except Exception as exc:
         print(f"EVAL ERROR: {exc}", file=sys.stderr)
-        print("Ensure PostgreSQL is running (e.g., `docker compose up -d postgres`) and DATABASE_URL is configured.", file=sys.stderr)
+        print("Ensure DuckDB storage is writable and DATABASE_URL is valid.", file=sys.stderr)
         return 1
 
     out_path = REPO_ROOT / "evals" / "eval_results.json"

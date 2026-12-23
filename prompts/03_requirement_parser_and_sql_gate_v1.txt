@@ -4,4 +4,4 @@ Next, build `app/requirements.py` and `app/db.py` to handle partner hiring brief
 
 Partner requirements come in as job descriptions, emails, Slack chats, or call transcripts. Pull out must-have skills, nice-to-have skills, batch, CGPA cutoff, work mode, city, and start date. If the brief contradicts itself (like asking for 8.0 CGPA and also saying grades don't matter, or asking for on-site and remote at the same time), stop and ask one clarifying question instead of guessing.
 
-Store candidates and run traces in PostgreSQL (`candidates` and `run_traces` tables), with an automatic DuckDB fallback (`data/antbox.duckdb`) if Postgres isn't running. Run batch, CGPA, start date, review-queue exclusion, and Bhubaneswar/Cuttack location checks directly in SQL before any ranking happens.
+Store candidates and run traces in embedded DuckDB (`data/antbox.duckdb`, `candidates` and `run_traces` tables). Run batch, CGPA, start date, review-queue exclusion, and Bhubaneswar/Cuttack location checks directly in SQL before any ranking happens.

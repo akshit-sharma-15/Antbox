@@ -214,7 +214,7 @@ def run_shortlist_pipeline(
     Execute the end-to-end Shortlist Agent:
     1. Parse requirement & check contradictions/missing critical fields.
     2. If ambiguous/contradictory, stop and return one clarifying question.
-    3. Apply hard eligibility in PostgreSQL SQL BEFORE any LLM call.
+    3. Apply hard eligibility in DuckDB SQL BEFORE any LLM call.
     4. Rank eligible candidates with verbatim span citations.
     5. Record full RunTrace (tools, tokens, latency, cost).
     """
@@ -340,3 +340,4 @@ def run_shortlist_pipeline(
         shortlist=shortlist,
         trace=trace,
     )
+    
